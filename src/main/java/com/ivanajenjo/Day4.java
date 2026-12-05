@@ -1,15 +1,22 @@
 package com.ivanajenjo;
 
 import java.util.Arrays;
+import java.util.stream.Collectors;
 
 public class Day4 {
 
     static void part1(String input) {
-        Arrays.stream(input.split("\n"))
+       input.lines()
                 .map(Day4::minPeriod)
                 .reduce(Integer::sum)
                 .ifPresent(System.out::println)
         ;
+    }
+
+    static void part2(String input) {
+        String oneLiner = input.lines().collect(Collectors.joining());
+        int minPeriod = minPeriod(oneLiner);
+        System.out.println("Min period: " + minPeriod);
     }
 
     static int minPeriod(String line) {
