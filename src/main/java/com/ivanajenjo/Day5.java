@@ -16,6 +16,16 @@ public class Day5 {
         seen.stream().reduce(Long::sum).ifPresent(System.out::println);
     }
 
+    static void part2(String input) {
+        List<Button> buttons = parseButtons(input);
+        List<Button> cappedButtons = new ArrayList<>();
+        for (Button button : buttons) {
+            cappedButtons.add(new Capped(button));
+        }
+        Set<Long> seen = explore(cappedButtons, Integer.MAX_VALUE);
+        seen.stream().reduce(Long::sum).ifPresent(System.out::println);
+    }
+
     static List<Button> parseButtons(String input){
         List<String> buttonStrings = new ArrayList<>();
 
@@ -54,7 +64,7 @@ public class Day5 {
         Set<Long> frontier = new HashSet<>();
         frontier.add(0L);
 
-        for (int i = 0; i < iterations; i++) {
+        for (int i = 0; i < iterations && !frontier.isEmpty(); i++) {
             Set<Long> nextFrontier = new HashSet<>();
             for (long value : frontier) {
                 for (Button button : buttons) {
@@ -155,5 +165,21 @@ class Backspace implements Button {
         }
         String newValueStr = currentValueStr.substring(0, currentValueStr.length() - 1);
         return Long.parseLong(newValueStr);
+    }
+}
+
+class Capped implements Button {
+    private static final long MAX_DISPLAY = 9999;
+
+    private final Button button;
+
+    Capped(Button button) {
+        this.button = button;
+    }
+
+    @Override
+    public long press(long currentValue) {
+        long result = button.press(currentValue);
+        return result <= MAX_DISPLAY ? result : currentValue;
     }
 }
