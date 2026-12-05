@@ -94,10 +94,9 @@ class Appender implements Button {
 
     @Override
     public long press(long currentValue) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(currentValue);
-        sb.append(increment);
-        return Long.parseLong(sb.toString());
+        String sb = String.valueOf(currentValue) +
+                increment;
+        return Long.parseLong(sb);
     }
 }
 
