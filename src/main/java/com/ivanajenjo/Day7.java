@@ -1,17 +1,78 @@
 package com.ivanajenjo;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Day7 {
 
     static void part1(String input) {
         List<Instruction> instructions = parseInstructions(input);
-
         System.out.println("Instructions Parsed");
+        Map<String, Point> points = parsePointsAndSearch(instructions, "SHOVEL");
+        System.out.println("Shovel found at: " + points.get("SHOVEL").x()
+        + "," + points.get("SHOVEL").y());
     }
 
     static void part2(String input) {
-        // TODO
+        List<Instruction> instructions = parseInstructions(input);
+        System.out.println("Instructions Parsed");
+        Map<String, Point> points = parsePointsAndSearch(instructions, "X");
+        System.out.println("X found at: " + points.get("X").x()
+                + "," + points.get("X").y());
+    }
+
+    private static Map<String, Point> parsePointsAndSearch(List<Instruction> instructions, String target) {
+        Map<String, Point> points = new HashMap<>();
+        ArrayList<Instruction> pendingInstructions = new ArrayList<>(instructions);
+        Boolean targetFound = false;
+
+        int lastPendingSize = -1;
+
+        while (!pendingInstructions.isEmpty() && !targetFound) {
+            System.out.println("Pending Instructions: " + pendingInstructions.size());
+            if (pendingInstructions.size() == lastPendingSize) {
+                System.out.println("No progress made, stopping.");
+                break;
+            }
+            lastPendingSize = pendingInstructions.size();
+
+            List<Instruction> instructionsToRemove = new ArrayList<>();
+            for (Instruction instruction : pendingInstructions) {
+                switch (instruction.type()) {
+                    case AT -> {
+                        points.put(instruction.name(), new Point(instruction.name(), instruction.x(), instruction.y()));
+                        instructionsToRemove.add(instruction);
+                    }
+                    case FROM -> {
+                        Point referencePoint = points.get(instruction.reference1());
+                        if (referencePoint != null) {
+                            buildReferencedPoint(referencePoint.x() + instruction.x(), referencePoint.y() + instruction.y(), points, instruction, instructionsToRemove);
+                        }
+                    }
+                    case BETWEEN -> {
+                        Point referencePoint1 = points.get(instruction.reference1());
+                        Point referencePoint2 = points.get(instruction.reference2());
+                        if (referencePoint1 != null && referencePoint2 != null) {
+                            buildReferencedPoint((referencePoint1.x() + referencePoint2.x()) / 2, (referencePoint1.y() + referencePoint2.y()) / 2, points, instruction, instructionsToRemove);
+                        }
+                    }
+                }
+            }
+            pendingInstructions.removeAll(instructionsToRemove);
+            if (points.get(target) != null) {
+                    targetFound = true;
+            }
+        }
+        return points;
+    }
+
+    private static void buildReferencedPoint(int referencePoint1, int referencePoint11, Map<String, Point> points, Instruction instruction, List<Instruction> instructionsToRemove) {
+        int x = referencePoint1;
+        int y = referencePoint11;
+        points.put(instruction.name(), new Point(instruction.name(), x, y));
+        instructionsToRemove.add(instruction);
     }
 
     private static List<Instruction> parseInstructions(String input) {
@@ -71,7 +132,7 @@ public class Day7 {
 
 }
 
-    enum InstructionType {
+enum InstructionType {
     AT,
     FROM,
     BETWEEN
@@ -86,4 +147,7 @@ record Instruction (String name, InstructionType type, String reference1, String
         this.x = x;
         this.y = y;
     }
+}
+
+record Point (String name, int x, int y) {
 }
