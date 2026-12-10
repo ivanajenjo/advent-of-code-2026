@@ -11,6 +11,9 @@ public class Day8Test {
     @Test
     void part1TestData() {
         String input = """
+                Seed: abcde
+                Password start: 60
+                Password length: 8
                 """;
         Day8.part1(input);
     }
@@ -24,6 +27,9 @@ public class Day8Test {
     @Test
     void part2TestData() {
         String input = """
+                Seed: abcde
+                Password start: 60
+                Password length: 8
                 """;
         Day8.part2(input);
     }
